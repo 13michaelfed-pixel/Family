@@ -1,0 +1,165 @@
+/* ── Кнопки в шапке чата ───────────────────────────────────────────── */
+.chat-bar-actions { display: flex; align-items: center; gap: 8px; }
+.call-actions { display: flex; gap: 6px; }
+.chat-bar .call-icon,
+.call-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px; border: 1px solid rgb(235 107 85 / 24%); border-radius: 13px;
+  background: #fff1e8; color: #c94f41; cursor: pointer;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.chat-bar .call-icon:hover,
+.call-icon:hover { background: #ffe1d7; box-shadow: 0 5px 14px rgb(235 107 85 / 18%); transform: translateY(-1px); }
+.chat-bar .call-icon.on,
+.call-icon.on { background: #e3f3ea; border-color: rgb(47 138 105 / 38%); color: #1f6e52; }
+.chat-bar .call-icon:disabled,
+.call-icon:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── Общий экран звонка ────────────────────────────────────────────── */
+.fc-screen {
+  box-sizing: border-box;
+  --night: #0e2231; --deep: #17384a; --paper: #fff6e6; --coral: #eb6b55; --leaf: #2f9d6c; --candle: #f4c95d;
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; width: 100vw; height: 100dvh; min-height: 100svh; max-height: none;
+  padding: max(env(safe-area-inset-top), 14px) 20px max(env(safe-area-inset-bottom), 20px);
+  color: var(--paper); background: radial-gradient(120% 60% at 50% 0%, #21506a 0%, transparent 66%), var(--night);
+  overscroll-behavior: contain;
+}
+.fc-screen button { font: inherit; border: 0; cursor: pointer; }
+.fc-screen button:focus-visible { outline: 3px solid var(--candle); outline-offset: 3px; }
+.fc-screen ul { list-style: none; margin: 0; padding: 0; }
+.fc-chip, .fc-status, .fc-count {
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px;
+  background: rgb(255 246 230 / 12%); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* ── Аватар: цвет задаётся по имени ────────────────────────────────── */
+.fc-avatar {
+  --size: 96px;
+  position: relative; display: grid; place-items: center; flex: none;
+  width: var(--size); height: var(--size); border-radius: 50%;
+  background: var(--tone, #3f7f9b); color: #fff; font-weight: 800; font-size: calc(var(--size) * .42);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 26%);
+  transition: box-shadow .18s ease;
+}
+
+/* ── Входящий ──────────────────────────────────────────────────────── */
+.fc-incoming { align-items: stretch; text-align: center; }
+.fc-incoming .fc-chip { align-self: center; }
+.fc-ring-zone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+.fc-pulse { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin-bottom: 12px; }
+.fc-pulse::before, .fc-pulse::after {
+  content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
+  border: 2px solid var(--candle); opacity: 0; animation: fc-ripple 2.6s ease-out infinite;
+}
+.fc-pulse::after { animation-delay: 1.3s; }
+@keyframes fc-ripple { 0% { transform: scale(.9); opacity: .75; } 100% { transform: scale(1.9); opacity: 0; } }
+.fc-name { margin: 0; max-width: 100%; font-size: clamp(30px, 9vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.fc-sub { margin: 0; font-size: 18px; color: rgb(255 246 230 / 76%); }
+.fc-answer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 6px; }
+.fc-big {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  height: 84px; border-radius: 28px; color: #fff; font-size: 17px; font-weight: 800;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 28%); transition: transform .15s ease;
+}
+.fc-big:active { transform: scale(.97); }
+.fc-big.decline { background: var(--coral); }
+.fc-big.accept { background: var(--leaf); }
+
+/* ── Идущий звонок ─────────────────────────────────────────────────── */
+.fc-top { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.fc-dot { width: 9px; height: 9px; border-radius: 50%; background: #5fd394; box-shadow: 0 0 0 5px rgb(95 211 148 / 18%); }
+.fc-dot.wait { background: var(--candle); box-shadow: 0 0 0 5px rgb(244 201 93 / 18%); animation: fc-blink 1.4s ease-in-out infinite; }
+@keyframes fc-blink { 50% { opacity: .35; } }
+.fc-count { padding: 9px 12px; gap: 6px; color: rgb(255 246 230 / 82%); }
+
+.fc-stage { flex: 1 1 auto; min-height: 0; width: 100%; }
+.fc-hint { margin: 0 0 10px; text-align: center; font-size: 16px; color: rgb(255 246 230 / 74%); }
+
+/* голос: крупные аватары, говорящий подсвечен «свечным» кольцом */
+.fc-voice .fc-stage {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); gap: 26px 12px;
+  align-content: center; justify-items: center; padding: 16px 0; overflow-y: auto;
+}
+.fc-voice .fc-stage[data-count="1"] .fc-avatar,
+.fc-voice .fc-stage[data-count="2"] .fc-avatar { --size: 120px; }
+.fc-person { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; max-width: 100%; }
+.fc-person-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; }
+.fc-person.speaking .fc-avatar { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 26%), 0 0 0 4px var(--night), 0 0 0 7px var(--candle), 0 0 30px rgb(244 201 93 / 45%); }
+.fc-person audio { display: none; }
+
+/* видео: на двоих — собеседник во весь экран и своя картинка в углу; на троих и больше — сетка */
+.fc-video .fc-stage {
+  position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-rows: minmax(190px, 1fr); gap: 10px; padding: 6px 0 14px;
+}
+.fc-video .fc-stage[data-count="1"] { grid-template-columns: 1fr; }
+.fc-video .fc-stage.pip-layout { grid-template-columns: 1fr; }
+.fc-tile {
+  position: relative; display: grid; place-items: center; overflow: hidden; min-height: 0;
+  border-radius: 24px; background: linear-gradient(150deg, #24526a, #132f3f);
+  transition: box-shadow .18s ease;
+}
+.fc-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-tile.self video { transform: scaleX(-1); }
+.fc-tile.speaking { box-shadow: inset 0 0 0 4px var(--candle); }
+.fc-tile-name {
+  position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px;
+  background: rgb(14 34 49 / 70%); font-size: 14px; font-weight: 700; backdrop-filter: blur(6px);
+}
+.fc-tile.pip {
+  position: absolute; top: 12px; right: 4px; z-index: 2; width: 108px; height: 150px;
+  border: 3px solid rgb(255 246 230 / 80%); border-radius: 20px; box-shadow: 0 10px 26px rgb(0 0 0 / 38%);
+}
+.fc-tile.pip .fc-tile-name { left: 6px; bottom: 6px; padding: 3px 8px; font-size: 11px; }
+.fc-hint.over { position: absolute; left: 20px; right: 20px; bottom: 150px; padding: 8px 12px; border-radius: 14px; background: rgb(14 34 49 / 62%); }
+
+/* нижняя панель: большие кнопки с подписями, чтобы было понятно и старшим родственникам */
+.fc-dock {
+  box-sizing: border-box; display: flex; flex: 0 0 auto; justify-content: center; gap: 2px; width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 8px max(12px, env(safe-area-inset-bottom));
+  border-radius: 32px; background: rgb(255 246 230 / 10%); backdrop-filter: blur(16px);
+}
+.fc-ctl { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 1 1 0; min-width: 0; padding: 0 2px; background: none; color: var(--paper); font-size: 13px; font-weight: 700; }
+.fc-ctl .disc { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: rgb(255 246 230 / 17%); transition: transform .15s ease, background .15s ease; }
+.fc-ctl:active .disc { transform: scale(.94); }
+.fc-ctl.off .disc { background: var(--paper); color: var(--night); }
+.fc-ctl.end .disc { background: var(--coral); color: #fff; box-shadow: 0 8px 20px rgb(235 107 85 / 40%); }
+
+@media (max-width: 380px) {
+  .fc-screen { padding-left: 14px; padding-right: 14px; }
+  .fc-ctl { font-size: 12px; }
+  .fc-ctl .disc { width: 54px; height: 54px; }
+  .fc-tile.pip { width: 92px; height: 130px; }
+}
+@media (min-width: 700px) {
+  .fc-screen { padding-left: max(24px, calc((100vw - 640px) / 2)); padding-right: max(24px, calc((100vw - 640px) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-pulse::before, .fc-pulse::after, .fc-dot.wait { animation: none; }
+  .fc-pulse::before { opacity: .45; transform: scale(1.35); }
+}
+@media (max-height: 620px) {
+  .fc-screen { padding-top: max(env(safe-area-inset-top), 8px); padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+  .fc-top { min-height: 40px; }
+  .fc-voice .fc-stage { gap: 12px 8px; padding: 8px 0; }
+  .fc-voice .fc-stage[data-count="1"] .fc-avatar, .fc-voice .fc-stage[data-count="2"] .fc-avatar { --size: 88px; }
+  .fc-ctl .disc { width: 48px; height: 48px; }
+  .fc-ctl { gap: 3px; font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .chat-bar-actions > button { font-size: 0; padding: 8px; }
+}
+
+/* ── Согласие на уведомления ───────────────────────────────────────── */
+.notify-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; align-items: end; padding: 16px; background: rgb(13 28 40 / 56%); backdrop-filter: blur(6px); }
+.notify-sheet {
+  width: min(460px, 100%); margin: 0 auto; padding: 24px 22px 20px; border-radius: 26px;
+  background: #fffdf8; color: #192b3a; box-shadow: 0 24px 70px rgb(0 0 0 / 34%);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.notify-sheet h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; }
+.notify-sheet p { margin: 0 0 20px; font-size: 16px; line-height: 1.45; color: #4d5a64; }
+.notify-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+.notify-actions button { min-height: 52px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; }
+.notify-later { background: #efe8da; color: #35454f; }
+.notify-allow { background: #eb6b55; color: #fff; }
+.notify-actions button:focus-visible { outline: 3px solid #f4c95d; outline-offset: 3px; }
